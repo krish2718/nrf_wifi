@@ -496,7 +496,13 @@ static inline bool is_rpu_recovery_needed(struct nrf_wifi_hal_dev_ctx *hal_dev_c
 			      hal_dev_ctx->last_rpu_sleep_opp_time_ms);
 #endif /* WIFI_RPU_RECOVERY_DEBUG */
 
-	if (rpu_sleep_opp_diff_ms >= NRF_WIFI_RPU_RECOVERY_PS_ACTIVE_TIMEOUT_MS) {
+	/* The host only kept the RPU awake if no idle window of at least
+	 * NRF_WIFI_RPU_MIN_TIME_TO_ENTER_SLEEP_MS overlapped the watchdog
+	 * period, i.e. the last one closed before the period began plus that
+	 * minimum.
+	 */
+	if (rpu_sleep_opp_diff_ms + NRF_WIFI_RPU_MIN_TIME_TO_ENTER_SLEEP_MS >=
+	    NRF_WIFI_RPU_RECOVERY_PS_ACTIVE_TIMEOUT_MS) {
 		return false;
 	}
 

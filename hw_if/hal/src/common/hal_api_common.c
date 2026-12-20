@@ -22,12 +22,19 @@
 #ifdef NRF_WIFI_RPU_RECOVERY
 static void did_rpu_had_sleep_opp(struct nrf_wifi_hal_dev_ctx *hal_dev_ctx)
 {
-	unsigned int deassert_time_diff_ms = nrf_wifi_osal_time_elapsed_ms(
-		hal_dev_ctx->last_wakeup_now_deasserted_time_ms);
+	unsigned int idle_time_ms = hal_dev_ctx->last_wakeup_now_asserted_time_ms -
+		hal_dev_ctx->last_wakeup_now_deasserted_time_ms;
 
-	if (deassert_time_diff_ms > NRF_WIFI_RPU_MIN_TIME_TO_ENTER_SLEEP_MS) {
+	/* Record when the idle window closed, not when it opened. The RPU
+	 * watchdog counts continuous activity since the RPU's last wake-up.
+	 * If the RPU gets stuck active, the host's last idle window opens
+	 * shortly after that wake-up and stays open until the watchdog
+	 * interrupt, so its start lands right at the edge of the watchdog
+	 * period and the decision would depend on a few hundred ms of skew.
+	 */
+	if (idle_time_ms > NRF_WIFI_RPU_MIN_TIME_TO_ENTER_SLEEP_MS) {
 		hal_dev_ctx->last_rpu_sleep_opp_time_ms =
-			hal_dev_ctx->last_wakeup_now_deasserted_time_ms;
+			hal_dev_ctx->last_wakeup_now_asserted_time_ms;
 	}
 }
 #endif /* NRF_WIFI_RPU_RECOVERY */
