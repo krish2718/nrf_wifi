@@ -517,7 +517,8 @@ static enum nrf_wifi_status hal_rpu_process_wdog(struct nrf_wifi_hal_dev_ctx *ha
 	bool rpu_recovery = false;
 
 #ifdef NRF_WIFI_RPU_RECOVERY_DEBUG
-	nrf_wifi_osal_log_info("Processing watchdog interrupt");
+	nrf_wifi_osal_log_info("Processing watchdog interrupt (received %d, ignored %d)",
+			       hal_dev_ctx->wdt_irq_received, hal_dev_ctx->wdt_irq_ignored);
 #else
 	nrf_wifi_osal_log_dbg("Processing watchdog interrupt");
 #endif
